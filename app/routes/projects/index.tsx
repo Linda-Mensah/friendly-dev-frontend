@@ -1,0 +1,87 @@
+import { useState } from "react";
+import type { Route } from "./+types/index";
+import ProjectCard from "~/components/ProjectCard";
+import Pagination from "~/components/Pagination";
+import { AnimatePresence, motion } from "framer-motion";
+import type { Project } from "~/types";
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Friendly Dev | Projects" },
+    { name: "description", content: "y website project portfolio" },
+  ];
+}
+
+export async function loader({
+  request,
+}: Route.LoaderArgs): Promise<{ projects: Project[] }> {
+  const response = await fetch(`${API_URL}/projects`);
+  const data = await response.json();
+  return { projects: data };
+}
+
+const ProjectsPage = ({ loaderData }: Route.ComponentProps) => {
+  const { projects } = loaderData as { projects: Project[] };
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  // get unique categories
+
+  const categories = [
+    "All",
+    ...new Set(projects.map((project) => project.category)),
+  ];
+
+  const filteredProjects =
+    selectedCategory === "All"
+      ? projects
+      : projects.filter((project) => project.category === selectedCategory);
+
+  // calculate total pages projects
+
+  const projectsPerPage = 10;
+
+  const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
+  const indexOfLast = currentPage * projectsPerPage;
+  const indexOfFirst = indexOfLast - projectsPerPage;
+  const currentProjects = filteredProjects.slice(indexOfFirst, indexOfLast);
+
+  return (
+    <section>
+      <h2 className="text-3xl text-white font-bold mb-8">🚀Projects</h2>
+      <div className="flex flex-wrap gap-2 mb-8">
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => {
+              (setSelectedCategory(category), setCurrentPage(1));
+            }}
+            className={`px-3 py-1 rounded text-sm cursor-pointer ${selectedCategory === category ? "bg-blue-600 text-white" : "bg-gray-700 text-gray-200"}`}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div layout className="grid gap-6 grid-cols-2 ">
+          {currentProjects.map((project) => (
+            <motion.div key={project.id} layout>
+              <ProjectCard project={project} />
+            </motion.div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
+
+      <Pagination
+        totalPages={totalPages}
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+      />
+    </section>
+  );
+};
+
+export default ProjectsPage;
