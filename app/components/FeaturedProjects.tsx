@@ -5,8 +5,10 @@ type featuredProjectsProps = {
   projects: Project[];
   count: number;
 };
-const FeaturedProjects = ({ projects, count = 4 }: featuredProjectsProps) => {
-  const featured = projects.filter((p) => p.featured).slice(0, count);
+const FeaturedProjects = ({ projects, count = 2 }: featuredProjectsProps) => {
+  if (projects.length === 0) return null;
+
+  const featured = projects.slice(0, count);
   return (
     <section>
       <h2 className="text-2xl font-bold mb-6 text-gray-200">

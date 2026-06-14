@@ -3,7 +3,7 @@ import type { Route } from "./+types/index";
 import ProjectCard from "~/components/ProjectCard";
 import Pagination from "~/components/Pagination";
 import { AnimatePresence, motion } from "framer-motion";
-import type { Project } from "~/types";
+import type { Project, StrapiProject, StrapiResponse } from "~/types";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -17,9 +17,22 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({
   request,
 }: Route.LoaderArgs): Promise<{ projects: Project[] }> {
-  const response = await fetch(`${API_URL}/projects`);
-  const data = await response.json();
-  return { projects: data };
+  const response = await fetch(`${API_URL}/projects?populate=*`);
+  const json: StrapiResponse<StrapiProject> = await response.json();
+
+  const projects = json.data.map((item) => ({
+    id: item.id,
+    documentId: item.documentId,
+    title: item.title,
+    description: item.description,
+    image: item.image?.url ? item.image.url : "/images/no-image.jpg",
+    url: item.url,
+    date: item.date,
+    category: item.category,
+    featured: item.featured,
+  }));
+
+  return { projects };
 }
 
 const ProjectsPage = ({ loaderData }: Route.ComponentProps) => {
@@ -42,7 +55,7 @@ const ProjectsPage = ({ loaderData }: Route.ComponentProps) => {
 
   // calculate total pages projects
 
-  const projectsPerPage = 10;
+  const projectsPerPage = 4;
 
   const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
   const indexOfLast = currentPage * projectsPerPage;

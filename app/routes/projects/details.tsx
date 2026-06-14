@@ -1,29 +1,40 @@
 import type { Route } from "./+types/details";
-import type { Project } from "~/types";
+import type { Project, StrapiProject, StrapiResponse } from "~/types";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export async function clientLoader({
-  request,
-  params,
-}: Route.ClientLoaderArgs): Promise<Project> {
-  const response = await fetch(`${API_URL}/projects/${params.id}`);
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { id } = params;
+
+  const response = await fetch(
+    `${API_URL}/projects?filters[documentId][$eq]=${id}&populate=*`,
+  );
 
   if (!response.ok) throw new Response("Project not found", { status: 404 });
 
-  const project: Project = await response.json();
+  const json: StrapiResponse<StrapiProject> = await response.json();
 
-  return project;
-}
+  const item = json.data[0];
 
-export function HydrationFallback() {
-  return <div>Loading...</div>;
+  const project: Project = {
+    id: item.id,
+    documentId: item.documentId,
+    title: item.title,
+    description: item.description,
+    image: item.image?.url ? item.image.url : "/images/no-image.jpg",
+    url: item.url,
+    date: item.date,
+    category: item.category,
+    featured: item.featured,
+  };
+
+  return { project };
 }
 
 const ProjectDetailsPage = ({ loaderData }: Route.ComponentProps) => {
-  const project = loaderData;
+  const { project } = loaderData;
 
   return (
     <>
