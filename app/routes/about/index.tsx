@@ -23,11 +23,10 @@ const AboutPage = () => {
       <div className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">My Mission</h2>
         <p className="text-gray-300 leading-relaxed">
-          After pivoting into tech, I made it my mission to share what I’ve
-          learned with others — not just about code, but about building a life I
-          am proud of. Through tutorials, courses, and real-world projects, I
-          aim to make development accessible, friendly, and something to look
-          forward to each day.
+          I’m currently transitioning into tech from a non-technical background,
+          a journey shaped by curiosity, persistence, and a love for
+          problem-solving. I’m now focused on frontend development, learning by
+          building and improving with every project.
         </p>
       </div>
 
